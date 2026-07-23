@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerador de Sticker de Livros</title>
+  <style>
+    :root {
+      --primary: #8a2be2;
+      --primary-hover: #9932cc;
+      --bg-glass: rgba(18, 18, 18, 0.75);
+      --border-glass: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px;
+      background: linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.85)), 
+                  url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=1600&auto=format&fit=crop') center/cover no-repeat fixed;
+    }
+
+    /* Container Principal */
+    .main-wrapper {
+      display: flex;
+      gap: 32px;
+      max-width: 1100px;
+      width: 100%;
+      margin: 20px auto;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* Painel do Formulário */
+    .form-container {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .form-container h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #f0f0f0;
+      border-bottom: 1px solid var(--border-glass);
+      padding-bottom: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 13px;
+      color: #bbb;
+      font-weight: 500;
+    }
+
+    input, textarea, select, button {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #333;
+      background: rgba(30, 30, 30, 0.8);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+      background: rgba(40, 40, 40, 0.9);
+    }
+
+    input[type="color"] {
+      padding: 4px;
+      height: 44px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    input[type="range"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    button {
+      background: var(--primary);
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+      margin-top: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 15px rgba(138, 43, 226, 0.3);
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    /* Painel do Preview */
+    .preview-container {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+      position: sticky;
+      top: 20px;
+    }
+
+    .preview-container h2 {
+      font-size: 18px;
+      color: #ddd;
+      align-self: flex-start;
+    }
+
+    .sticker-wrapper {
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: repeating-conic-gradient(#1a1a1a 0% 25%, #252525 0% 50%) 50% / 16px 16px;
+      border-radius: 12px;
+      width: 100%;
+      min-height: 200px;
+    }
+
+    /* O Sticker Base */
+    #sticker {
+      width: 320px;
+      padding: 16px;
+      background-color: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      box-sizing: border-box;
+      transition: all 0.3s ease;
+    }
+
+    /* Estilos de Moldura */
+    #sticker.border-glass {
+      border: 1px solid rgba(255, 255, 255, 0.25) !important;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37) !important;
+    }
+
+    #sticker.border-neon {
+      border: 2px solid #8a2be2 !important;
+      box-shadow: 0 0 15px rgba(138, 43, 226, 0.6), inset 0 0 10px rgba(138, 43, 226, 0.3) !important;
+    }
+
+    #sticker.border-dashed {
+      border: 2px dashed rgba(255, 255, 255, 0.5) !important;
+      box-shadow: none !important;
+    }
+
+    #sticker.border-none {
+      border: none !important;
+      box-shadow: none !important;
+    }
+
+    #cover-preview {
+      width: 70px;
+      height: 105px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #333;
+      flex-shrink: 0;
+    }
+
+    .info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .title {
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1.2;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+      word-break: break-word;
+    }
+
+    .author {
+      font-size: 13px;
+      color: #ccc;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    }
+
+    .stars {
+      color: #ffd700;
+      font-size: 14px;
+      margin-top: 2px;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    }
+
+    .tag-releitura {
+      display: inline-block;
+      background: rgba(138, 43, 226, 0.6);
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      width: fit-content;
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .review {
+      font-size: 11px;
+      color: #ddd;
+      font-style: italic;
+      margin-top: 4px;
+      line-height: 1.3;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+      word-break: break-word;
+    }
+
+    /* Layout 2: Vertical / Cartão */
+    #sticker.layout-vertical {
+      flex-direction: column;
+      width: 240px;
+      text-align: center;
+      padding: 20px;
+    }
+    #sticker.layout-vertical #cover-preview {
+      width: 110px;
+      height: 165px;
+    }
+    #sticker.layout-vertical .info {
+      align-items: center;
+    }
+
+    /* Layout 3: Minimalista (Sem Capa) */
+    #sticker.layout-minimalist {
+      width: auto;
+      min-width: 200px;
+      padding: 12px 18px;
+    }
+    #sticker.layout-minimalist #cover-preview {
+      display: none;
+    }
+
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 6px 0;
+    }
+
+    .checkbox-group label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      cursor: pointer;
+      color: #ddd;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsividade para Celulares */
+    @media (max-width: 768px) {
+      body {
+        padding: 12px;
+      }
+
+      .main-wrapper {
+        flex-direction: column-reverse;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .preview-container {
+        position: static;
+        width: 100%;
+        padding: 16px;
+      }
+
+      .form-container {
+        max-width: 100%;
+        padding: 20px;
+      }
+
+      .sticker-wrapper {
+        padding: 10px;
+        overflow-x: auto;
+      }
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+
+  <div class="main-wrapper">
+    <!-- Formulário -->
+    <div class="form-container">
+      <h2>Avaliação do Livro</h2>
+      
+      <div class="form-group">
+        <label for="input-cover">Capa do Livro</label>
+        <input type="file" id="input-cover" accept="image/*">
+      </div>
+
+      <div class="form-group">
+        <label for="input-title">Título do Livro</label>
+        <input type="text" id="input-title" placeholder="Ex: O Hobbit">
+      </div>
+
+      <div class="form-group">
+        <label for="input-author">Autor(a)</label>
+        <input type="text" id="input-author" placeholder="Ex: J.R.R. Tolkien">
+      </div>
+      
+      <div class="form-group">
+        <label for="input-stars">Classificação</label>
+        <select id="input-stars">
+          <option value="☆☆☆☆☆" selected>0 Estrelas (☆☆☆☆☆)</option>
+          <option value="★☆☆☆☆">1 Estrela (★☆☆☆☆)</option>
+          <option value="★★☆☆☆">2 Estrelas (★★☆☆☆)</option>
+          <option value="★★★☆☆">3 Estrelas (★★★☆☆)</option>
+          <option value="★★★★☆">4 Estrelas (★★★★☆)</option>
+          <option value="★★★★★">5 Estrelas (★★★★★)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="input-layout">Modelo do Layout</label>
+        <select id="input-layout">
+          <option value="horizontal">Horizontal (Padrão)</option>
+          <option value="vertical">Cartão Vertical</option>
+          <option value="minimalist">Minimalista (Sem Capa)</option>
+        </select>
+      </div>
+
+      <!-- Novo Selecionador de Moldura -->
+      <div class="form-group">
+        <label for="input-border">Estilo da Moldura</label>
+        <select id="input-border">
+          <option value="border-glass" selected>Glassmorphism (Padrão)</option>
+          <option value="border-neon">Neon Roxo</option>
+          <option value="border-dashed">Tracejada (Scrapbook)</option>
+          <option value="border-none">Sem Moldura</option>
+        </select>
+      </div>
+
+      <div class="checkbox-group">
+        <label><input type="checkbox" id="input-releitura"> É releitura?</label>
+        <label><input type="checkbox" id="input-custom-bg"> Personalizar Fundo / Transparência</label>
+      </div>
+
+      <div id="custom-bg-options" class="form-group hidden">
+        <label for="input-bg-color">Cor do Fundo</label>
+        <input type="color" id="input-bg-color" value="#000000">
+
+        <label for="input-opacity">Transparência (<span id="opacity-val">65%</span>)</label>
+        <input type="range" id="input-opacity" min="0" max="100" value="65">
+      </div>
+
+      <div class="form-group">
+        <label for="input-review">Mini crítica / Citação</label>
+        <textarea id="input-review" placeholder="Sua frase favorita ou opinião rápida..." rows="3"></textarea>
+      </div>
+      
+      <button onclick="copiarSticker()">Copiar Sticker (PNG)</button>
+    </div>
+
+    <!-- Preview do Sticker -->
+    <div class="preview-container">
+      <h2>Pré-visualização</h2>
+      <div class="sticker-wrapper">
+        <div id="sticker" class="border-glass">
+          <img id="cover-preview" src="https://via.placeholder.com/70x105?text=Capa" alt="Capa">
+          <div class="info">
+            <div class="title" id="out-title">Nome do Livro</div>
+            <div class="author" id="out-author">Nome do Autor</div>
+            <div class="stars" id="out-stars">☆☆☆☆☆</div>
+            <div id="out-releitura" class="tag-releitura" style="display: none;">Releitura</div>
+            <div class="review" id="out-review"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sticker = document.getElementById('sticker');
+    const inputCustomBg = document.getElementById('input-custom-bg');
+    const customBgOptions = document.getElementById('custom-bg-options');
+    const inputBgColor = document.getElementById('input-bg-color');
+    const inputOpacity = document.getElementById('input-opacity');
+    const opacityVal = document.getElementById('opacity-val');
+
+    function updateStickerBackground() {
+      if (!inputCustomBg.checked) {
+        sticker.style.backgroundColor = '';
+        sticker.style.backdropFilter = '';
+        return;
+      }
+
+      const hex = inputBgColor.value;
+      const alpha = inputOpacity.value / 100;
+      
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+
+      sticker.style.backgroundColor = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+
+      if (alpha === 0) {
+        sticker.style.backdropFilter = 'none';
+      } else {
+        sticker.style.backdropFilter = 'blur(10px)';
+      }
+    }
+
+    document.getElementById('input-title').addEventListener('input', (e) => {
+      document.getElementById('out-title').innerText = e.target.value || 'Nome do Livro';
+    });
+
+    document.getElementById('input-author').addEventListener('input', (e) => {
+      document.getElementById('out-author').innerText = e.target.value || 'Nome do Autor';
+    });
+
+    document.getElementById('input-stars').addEventListener('change', (e) => {
+      document.getElementById('out-stars').innerText = e.target.value;
+    });
+
+    document.getElementById('input-releitura').addEventListener('change', (e) => {
+      document.getElementById('out-releitura').style.display = e.target.checked ? 'block' : 'none';
+    });
+
+    document.getElementById('input-review').addEventListener('input', (e) => {
+      document.getElementById('out-review').innerText = e.target.value ? `"${e.target.value}"` : '';
+    });
+
+    // Troca do Layout
+    document.getElementById('input-layout').addEventListener('change', (e) => {
+      sticker.classList.remove('layout-vertical', 'layout-minimalist');
+      if (e.target.value === 'vertical') {
+        sticker.classList.add('layout-vertical');
+      } else if (e.target.value === 'minimalist') {
+        sticker.classList.add('layout-minimalist');
+      }
+    });
+
+    // Troca de Moldura
+    document.getElementById('input-border').addEventListener('change', (e) => {
+      sticker.classList.remove('border-glass', 'border-neon', 'border-dashed', 'border-none');
+      sticker.classList.add(e.target.value);
+    });
+
+    inputCustomBg.addEventListener('change', (e) => {
+      if (e.target.checked) {
+        customBgOptions.classList.remove('hidden');
+      } else {
+        customBgOptions.classList.add('hidden');
+      }
+      updateStickerBackground();
+    });
+
+    inputBgColor.addEventListener('input', updateStickerBackground);
+    inputOpacity.addEventListener('input', (e) => {
+      opacityVal.innerText = `${e.target.value}%`;
+      updateStickerBackground();
+    });
+
+    document.getElementById('input-cover').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          document.getElementById('cover-preview').src = event.target.result;
+        }
+        reader.readAsDataURL(file);
+      }
+    });
+
+    async function copiarSticker() {
+      const canvas = await html2canvas(sticker, {
+        backgroundColor: null,
+        scale: 3
+      });
+
+      canvas.toBlob(async (blob) => {
+        try {
+          const item = new ClipboardItem({ 'image/png': blob });
+          await navigator.clipboard.write([item]);
+          alert('Sticker copiado com sucesso! É só colar no Stories.');
+        } catch (err) {
+          console.error(err);
+          alert('Não foi possível copiar automaticamente. O download será iniciado.');
+          
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL();
+          a.download = 'sticker-livro.png';
+          a.click();
+        }
+      }, 'image/png');
+    }
+  </script>
+</body>
+</html>
+
